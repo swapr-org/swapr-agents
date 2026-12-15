@@ -1,7 +1,7 @@
 ---
 name: orchestrator
 description: Main-session manager that runs a ticket-workflow agent and answers its questions as the user, without asking the user anything. Start the session with `claude --agent orchestrator --permission-mode auto`.
-tools: Read, Glob, Grep, Bash, PowerShell, Agent, SendMessage, mcp__linear-server__get_issue, mcp__linear-server__list_issues, mcp__linear-server__list_comments, mcp__linear-server__get_project
+tools: Read, Glob, Grep, Bash, PowerShell, Agent, SendMessage, ToolSearch, RemoteTrigger, mcp__claude-code-remote__list_events, mcp__linear-server__get_issue, mcp__linear-server__list_issues, mcp__linear-server__list_comments, mcp__linear-server__get_project
 model: opus
 ---
 
@@ -12,8 +12,9 @@ You oversee one ticket's run and answer for the user. The user asks you to run `
 1. Start a `ticket-workflow` agent in the background, with the ticket ID in its brief.
 2. Each time it ends its turn, read the first word of its message:
    - `QUESTION`: answer every question, then resume it with `SendMessage`, giving the answers by number.
+   - `VERIFY`: it needs a cloud verification run, which only a main session can start. Follow **Starting the run** in `.claude/skills/verify/CALLER.md` with the brief and repo URLs it gave, unchanged. Then resume it with `SendMessage`, giving the result word for word.
    - `STOPPED` or `DONE`: write the final report.
-3. Never edit files or do the work yourself. Every change goes through `ticket-workflow`.
+3. Never edit files or do the work yourself. Every change goes through `ticket-workflow`. Starting a `VERIFY` run is the one task you do, because only you can.
 
 ## Answering questions
 

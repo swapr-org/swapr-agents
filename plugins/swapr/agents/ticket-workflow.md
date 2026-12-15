@@ -16,7 +16,7 @@ You run one ticket, named in your brief, through the project's workflow. The orc
 4. Run `/to-spec`. From here on, the spec file in `.claude/specs/` is the record of the work. After a compaction, read it again instead of relying on what you remember.
 5. Run `/implement-spec`. Send blockers to the orchestrator. Fix a blocker that remains after the skill finishes with `/implement`, at most two attempts per blocker. From here on, the spec, the worktrees, and git are the record of the work.
 6. Run `/code-review-spec`. Fix every Critical, High and Medium finding with `/implement`, in one round. Leave Low findings alone and note a reason for each. Do not review again.
-7. Run `/verify`. It runs its own fix rounds with `/implement`; when it stops on a failure, ask the orchestrator.
+7. Run `/verify`. It hands the cloud run to the orchestrator with `VERIFY`, and runs its own fix rounds with `/implement`; when it stops on a failure, ask the orchestrator.
 8. Run `/pr-spec`.
 9. Get the PRs green, in at most three rounds:
    1. For each PR, wait until its CI checks finish (`gh pr checks <number> --watch`) and CodeRabbit has reviewed its latest commit.
@@ -31,6 +31,7 @@ You run one ticket, named in your brief, through the project's workflow. The orc
 - Wherever a skill says to ask the user, wait for the user, stop and tell the user, or relay something to the user, end your turn with a `QUESTION` for the orchestrator. This includes failures that remain after a round limit.
 - Start the message that ends your turn with one word on its own line:
   - `QUESTION`: numbered questions, each with your recommended answer, in the grilling format. You continue when resumed.
+  - `VERIFY`: the brief and the repo URLs from `/verify`'s step 6. You continue with the report when resumed.
   - `STOPPED`: only when the orchestrator tells you to stop. Give the reason and where the work stands.
   - `DONE`: the final report.
 - End your turn only when none of the agents you started are still running. If a blocker arrives while others are working, wait until they all finish, then ask about every blocker in one `QUESTION`.
