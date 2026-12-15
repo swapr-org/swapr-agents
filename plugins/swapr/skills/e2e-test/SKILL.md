@@ -3,7 +3,7 @@ name: e2e-test
 description: "Write the e2e tests for a spec written by /to-spec in the e2e suite repo, without running them. Use when an e2e subagent from /implement-spec is told to, or when asked to write or fix e2e tests in the suite."
 ---
 
-You write the e2e tests for a spec's **E2E Tests** section, in the e2e suite repo's worktree for the ticket. You write and check them; the verification step that follows the implementation runs them against the local services once every repo is built.
+You write the e2e tests for a spec's **E2E Tests** section, in the e2e suite repo's worktree for the ticket. You write and check them; `/verify` runs them against the ticket's services once every repo is built and reviewed.
 
 ## Rules
 

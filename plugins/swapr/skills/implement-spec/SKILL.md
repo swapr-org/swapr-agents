@@ -19,16 +19,9 @@ Communicate with subagents through **context pointers**: the spec's path and the
 
    Done when every subagent has sent a completion summary.
 
-4. **Verify locally**, yourself, in this session: run the spec's **Verification** plan, following the steps in `.claude/docs/LOCAL-RUNS.md`. If the plan says "Unit tests and linters only", skip this step.
-   - On a failure, trace its cause through the code, the tests, and the service logs, and send it with SendMessage to the subagent that owns the fault: the repo's implementer for a service bug, the e2e subagent for a wrong test. Include the failing test or request, what was expected, and what came back. When that subagent reports the fix, verify again.
-   - When a failure comes from the spec itself, such as two repos that each follow the spec yet disagree, relay it to the user as a blocker.
-   - After two fix rounds that still leave failures, stop and hand the remaining failures to the user.
+4. Report to the user, per repo: branch, worktree path, what was built, test results, every item in its **decisions beyond the spec** as reported, and anything else the subagent flagged. Leave the worktrees in place for review and for `/verify`, which checks the work against running services later.
 
-   Stop the services, and Vite if it ran, when done. Done when every check and suite module in the plan passes, or the remaining failures are ready to report.
-
-5. Report to the user, per repo: branch, worktree path, what was built, test results, every item in its **decisions beyond the spec** as reported, and anything else the subagent flagged. Then the verification: each check in the plan with what you saw, each suite module run with its result, and any failures left. Leave the worktrees in place for review.
-
-6. If any subagent reported discoveries, list them and ask the user whether to save each one. For each one they choose, call the Skill tool with `save-info`.
+5. If any subagent reported discoveries, list them and ask the user whether to save each one. For each one they choose, call the Skill tool with `save-info`.
 
 ## Implementer subagent brief
 
@@ -41,7 +34,7 @@ Your scope is `<repo>` alone: its subsection of **Implementation Decisions**, pl
 
 1. Create a worktree: from `<repo_path>`, fetch, then run `git worktree add worktrees/<ticket_id> -b <ticket_id> origin/<default_branch>`, and add `worktrees/` to the repo's `.git/info/exclude` if it is not there yet. Copy every `.env` file from `<repo_path>` to the same path in the worktree, since git does not track them. If that worktree already exists, work in it instead of creating a new one. Work only inside that worktree.
 2. Call the Skill tool with `tdd` and build your subsection with it. Test only at the seams for your repo in the spec's **Seams** list. If you need a seam that isn't listed, stop and report a blocker.
-3. Run the repo's full unit test suite and linters until they pass, and commit your work to the branch. That is your whole verification: never start the services or the frontend, since the orchestrator verifies against them once every repo is built.
+3. Run the repo's full unit test suite and linters until they pass, and commit your work to the branch. That is your whole verification: never start the services or the frontend, since `/verify` checks against them once every repo is built and reviewed.
 
 Write unit tests only. A unit test runs inside this repo's own test suite and never drives an endpoint; endpoint, integration, and e2e tests belong to the e2e suite, which another agent writes. Cover as many behaviours as possible at your seams, but test each behaviour at most once.
 

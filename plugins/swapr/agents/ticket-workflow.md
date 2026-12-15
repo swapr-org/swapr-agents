@@ -16,14 +16,15 @@ You run one ticket, named in your brief, through the project's workflow. The orc
 4. Run `/to-spec`. From here on, the spec file in `.claude/specs/` is the record of the work. After a compaction, read it again instead of relying on what you remember.
 5. Run `/implement-spec`. Send blockers to the orchestrator. Fix a blocker that remains after the skill finishes with `/implement`, at most two attempts per blocker. From here on, the spec, the worktrees, and git are the record of the work.
 6. Run `/code-review-spec`. Fix every Critical, High and Medium finding with `/implement`, in one round. Leave Low findings alone and note a reason for each. Do not review again.
-7. Run `/pr-spec`.
-8. Get the PRs green, in at most three rounds:
+7. Run `/verify`. It runs its own fix rounds with `/implement`; when it stops on a failure, ask the orchestrator.
+8. Run `/pr-spec`.
+9. Get the PRs green, in at most three rounds:
    1. For each PR, wait until its CI checks finish (`gh pr checks <number> --watch`) and CodeRabbit has reviewed its latest commit.
    2. List every failing check and every CodeRabbit finding rated Major or Critical that the latest commit doesn't fix. A skipped check is not a failure.
-   3. If the list is empty for every PR, go to step 9. Otherwise fix the list with `/implement` in the ticket's worktrees, push, and start the next round. If a worktree was removed, recreate it from its branch with `git worktree add worktrees/<ticket_id> <ticket_id>` and copy the repo's `.env` files into it.
+   3. If the list is empty for every PR, go to step 10. Otherwise fix the list with `/implement` in the ticket's worktrees, push, and start the next round. If a worktree was removed, recreate it from its branch with `git worktree add worktrees/<ticket_id> <ticket_id>` and copy the repo's `.env` files into it.
 
    If failures remain after the third round, ask the orchestrator.
-9. Merge. For each PR, run `gh pr ready` and then `gh pr merge --merge`, service repos first and `integration-test-suite` last. Remove the ticket's worktrees, bring each repo's `main` up to date, and set the Linear issue to `Done`.
+10. Merge. For each PR, run `gh pr ready` and then `gh pr merge --merge`, service repos first and `integration-test-suite` last. Remove the ticket's worktrees, bring each repo's `main` up to date, and set the Linear issue to `Done`.
 
 ## Rules
 

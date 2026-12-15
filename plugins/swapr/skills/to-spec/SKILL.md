@@ -15,7 +15,7 @@ These are **unit seams**: a unit test runs inside one repo's own test suite and 
 
 If the ticket changes behaviour that a user or another service can observe through an endpoint, also sketch the **e2e scenarios**: each one names the acceptance criteria it proves and the services it touches. Within each layer, cover as many behaviours as possible, but test each behaviour at most once. If the ticket has no such behaviour, there are no e2e scenarios.
 
-Sketch the **verification plan** too: how `/implement-spec` proves each acceptance criterion against the running services once every repo is built, as `.claude/docs/LOCAL-RUNS.md` describes. If the ticket touches `swapr-web`, it checks through the UI with the Playwright MCP; otherwise it calls the service endpoints directly. Keep it high-level: what to call or click and what should be seen, not exact requests or bodies, which depend on code that doesn't exist yet.
+Sketch the **verification plan** too: how the verification run proves each acceptance criterion against running services once every repo is built. The **services under test** run from the ticket's code: each service the ticket changes, plus each unchanged service that calls a changed one in a checked flow, since its QA copy would call QA's old code. Every other service is reached in QA. If the ticket touches `swapr-web`, the run checks through the UI with Playwright; otherwise it calls the service endpoints directly. Keep it high-level: what to call or click and what should be seen, not exact requests or bodies, which depend on code that doesn't exist yet. `/verify` copies the plan whole into the cloud session's prompt, so it must stand on its own.
 
 Don't check the seams, scenarios or verification plan with the user. The user reviews the written spec instead, and being asked before it exists is an interruption they don't want. Put the seams in the spec's **Seams** list, the scenarios in its **E2E Tests** section and the plan in its **Verification** section, and implementers treat all three as already confirmed.
 
@@ -73,9 +73,10 @@ The name of the e2e suite repo (`integration-test-suite`), then the scenarios fr
 
 ## Verification
 
-How `/implement-spec` checks the finished work locally, following `.claude/docs/LOCAL-RUNS.md`:
+How the verification run checks the finished work against running services:
 
-- **Method**: the Playwright MCP through `swapr-web` if the ticket touches it, otherwise direct calls to the service endpoints.
+- **Services under test**: the services the verification run starts from the ticket's code, plus `swapr-web` if the ticket touches it. `/verify` attaches these repos to the cloud session and reaches every other service in QA.
+- **Method**: Playwright through `swapr-web` if the ticket touches it, otherwise direct calls to the service endpoints.
 - **Checks**: one line per acceptance criterion, naming what to call or click and what should be seen, such as "AC2: update the profile with an unknown city ID → 400 with `cityId` flagged".
 - **Suite modules**: the `integration-test-suite` modules to run, one per service with a behaviour change.
 
