@@ -1,12 +1,14 @@
 {
   "name": "swapr-agents",
   "description": "swapr workflow skills for Claude Code cloud sessions",
+  "version": "0.0.2",
   "owner": { "name": "swapr-org" },
   "plugins": [
     {
       "name": "swapr",
       "source": "./plugins/swapr",
-      "description": "swapr verification skills"
+      "description": "swapr verification skills",
+      "version": "0.0.2"
     }
   ]
 }
