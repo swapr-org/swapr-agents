@@ -5,6 +5,7 @@ usage() {
   cat >&2 <<'EOF'
 Usage:
   local.sh start <service>... [--worktree <ticket>] [--log-level LEVEL] [--timeout SECONDS] [--web]
+  local.sh start --web
   local.sh restart <service>... [same options as start]
   local.sh stop [<service>...]
   local.sh status [<service>...]
@@ -287,7 +288,7 @@ print_addresses() {
 }
 
 start_services() {
-  [ ${#NAMES[@]} -gt 0 ] || die "Name the services to start. Known services: ${SERVICES[*]}."
+  [ ${#NAMES[@]} -gt 0 ] || [ -n "$WEB" ] || die "Name the services to start, or pass --web. Known services: ${SERVICES[*]}."
   mkdir -p "$LOG_DIR"
   load_qa
 

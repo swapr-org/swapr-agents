@@ -49,7 +49,7 @@ You prepare the run, have a cloud session do it, and act on its report. You run 
 
 Given the brief and the repo URLs:
 
-1. **Find the task.** Load `RemoteTrigger` with ToolSearch if needed, and `list` the cloud scheduled tasks. Use the one named `swapr verify`. If there is none, `create` it once with the body below, a placeholder prompt and `user-service` as its only source. It stays disabled forever: it only ever runs on demand.
+1. **Find the ticket's task.** Load `RemoteTrigger` with ToolSearch if needed, and `list` the cloud scheduled tasks. Use the one named `swapr verify <ticket_id>`, such as `swapr verify SWAP-20`. If there is none, `create` it with the body below, a placeholder prompt and `user-service` as its only source. It stays disabled forever: it only ever runs on demand. Each ticket has its own task, so its `list_runs` holds only that ticket's sessions and concurrent tickets never overwrite each other's brief.
 2. **Start it.**
    1. `update` the task with the body below: its sources and the brief. Use a fresh lowercase v4 UUID for the event.
    2. Wait 30 seconds (`sleep 30`): a `run` straight after an `update` can start with the old prompt.
@@ -61,7 +61,7 @@ The result is the session's final message, word for word, or the `FAIL` at `setu
 
 ### Task body
 
-The same body serves `create` and `update`. `create` also takes `"name": "swapr verify"`, `"cron_expression": "0 0 1 1 *"` and `"clear_mcp_connections": true` at the top level, beside `enabled`.
+The same body serves `create` and `update`. `create` also takes `"name": "swapr verify <ticket_id>"`, `"cron_expression": "0 0 1 1 *"` and `"clear_mcp_connections": true` at the top level, beside `enabled`.
 
 ```json
 {

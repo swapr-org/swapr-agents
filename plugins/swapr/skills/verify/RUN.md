@@ -17,9 +17,10 @@ Each step ends with a result for the report: `PASS`, `FAIL` or `SKIPPED`. A `FAI
 2. **Setup.**
    - Cloud: every repo in the brief exists under `/home/user`.
    - Local: `local.sh status` shows no service running from another ticket's worktree. If one is, setup is `FAIL`, and that service keeps running.
-   - The services under test are the Services under test line minus `swapr-web`.
+   - The services under test are the Services under test line minus `swapr-web`. For a frontend-only ticket that leaves none: every service is reached in QA.
+   - If the line names `swapr-web`, the QA web account's credentials are present. Cloud: the environment variables `QA_WEB_EMAIL` and `QA_WEB_PASSWORD` are set. Local: `.claude/docs/web-testing.md` exists. Otherwise setup is `FAIL`.
 
-3. **Build and service health.** Run `local.sh start <services under test>`, adding `--worktree <ticket_id>` on a local run and `--web` if the line names `swapr-web`. It compiles and starts each service, wakes QA, and prints the five suite addresses as `export` lines; keep them. If it fails, read the service's log and decide which step failed:
+3. **Build and service health.** Run `local.sh start <services under test>`, adding `--worktree <ticket_id>` on a local run and `--web` if the line names `swapr-web`. With no services under test, run `local.sh start --web`: it starts nothing, wakes QA and prints the addresses. It compiles and starts each service, wakes QA, and prints the five suite addresses as `export` lines; keep them. If it fails, read the service's log and decide which step failed:
    - build: the log shows `COMPILATION ERROR` or `BUILD FAILURE`;
    - setup: Docker didn't start, a QA service didn't wake, or a setting is missing from the environment;
    - service health: anything else, such as a failed migration or a crash on startup.
@@ -34,13 +35,15 @@ Each step ends with a result for the report: `PASS`, `FAIL` or `SKIPPED`. A `FAI
 6. **Playwright.** `SKIPPED` unless the line names `swapr-web`.
    - In `swapr-web` (cloud: `/home/user/swapr-web`; local: its worktree if it has one, otherwise the main checkout), run `npm ci`. Write `public/config.json` from `public/config.example.json`: `environment` `local`, `supabaseUrl` from `SUPABASE_URL`, `supabaseAnonKey` from `SUPABASE_PUBLISHABLE_KEY`, and the service addresses step 3 printed under `SPA config`.
    - Start `npm run dev` in the background, logging to `vite.log` in the log folder, and wait for http://localhost:5173.
-   - Create a user with `local.sh token`, sign in with its email and password, and run each check in the plan through the UI.
-   - Cloud: write a throwaway Playwright script in `/tmp/pw` using the `playwright` npm package. Chromium is already in `/opt/pw-browsers` (`PLAYWRIGHT_BROWSERS_PATH` is set), so install the `playwright` version that matches that build rather than downloading browsers. Local: use the Playwright MCP.
+   - Pick the account for each check:
+     - **QA web account**, for checks that need a signed-in, onboarded user with a profile and only read or navigate: page states, layout, guards, routing. Cloud: read its credentials from `QA_WEB_EMAIL` and `QA_WEB_PASSWORD` inside the Playwright script (`process.env`), never as literals. Local: they are in `.claude/docs/web-testing.md`. Leave its data as you found it: it is shared by every run.
+     - **Fresh user** from `local.sh token`, for every check that changes account data, such as onboarding, the questionnaire or a profile edit, or that needs a new user. Its user is not onboarded, so the check walks onboarding first if it needs to get past it.
+   - Sign in through the UI and run each check in the plan.   - Cloud: write a throwaway Playwright script in `/tmp/pw` using the `playwright` npm package. Chromium is already in `/opt/pw-browsers` (`PLAYWRIGHT_BROWSERS_PATH` is set), so install the `playwright` version that matches that build rather than downloading browsers. Local: use the Playwright MCP.
    - Record each failing check with what was expected and what the page showed.
 
 7. **Cleanup.** Always runs, whatever failed.
-   - `local.sh token --delete <id>` for every user you created.
-   - `local.sh stop <services under test>`, which also deletes their databases.
+   - `local.sh token --delete <id>` for every user you created. Never delete the QA web account.
+   - `local.sh stop <services under test>`, which also deletes their databases. With no services under test, skip this: a bare `local.sh stop` stops every service.
    - Stop Vite if it ran. Cloud: kill its process group. Local: as `.claude/docs/LOCAL-RUNS.md` describes.
 
 8. **Report.** End with the report below as your final message, and nothing after it.
