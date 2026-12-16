@@ -24,7 +24,12 @@ You run one ticket, named in your brief, through the project's workflow. The orc
    3. If the list is empty for every PR, go to step 10. Otherwise fix the list with `/implement` in the ticket's worktrees, push, and start the next round. If a worktree was removed, recreate it from its branch with `git worktree add worktrees/<ticket_id> <ticket_id>` and copy the repo's `.env` files into it.
 
    If failures remain after the third round, ask the orchestrator.
-10. Merge. For each PR, run `gh pr ready` and then `gh pr merge --merge`, service repos first and `integration-test-suite` last. Remove the ticket's worktrees, bring each repo's `main` up to date, and set the Linear issue to `Done`.
+10. Merge. For each PR, run `gh pr ready` and then `gh pr merge --merge`, in this order:
+   1. Merge every PR except the one in `integration-test-suite`.
+   2. For each repo merged, wait for the `main` pipeline run started by its merge to finish (`gh run watch <run-id> --exit-status`). It must succeed, including its QA deploy. If one fails, ask the orchestrator before going on.
+   3. Only then merge the `integration-test-suite` PR. Its tests run in every service's pipeline against QA, so merging them before QA has the new code fails other repos' CI.
+
+   Remove the ticket's worktrees, bring each repo's `main` up to date, and set the Linear issue to `Done`.
 
 ## Rules
 
