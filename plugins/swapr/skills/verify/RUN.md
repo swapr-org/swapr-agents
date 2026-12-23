@@ -25,7 +25,7 @@ Each step ends with a result for the report: `PASS`, `FAIL` or `SKIPPED`. A `FAI
    - setup: Docker didn't start, a QA service didn't wake, or a setting is missing from the environment;
    - service health: anything else, such as a failed migration or a crash on startup.
 
-4. **Suite modules.** In `integration-test-suite` (cloud: `/home/user/integration-test-suite`; local: its worktree if it has one, with the main checkout's `.env` copied in, otherwise the main checkout), run the `export` lines from step 3 and `export RUN_ID=<run_id>`. Then, for each module in the plan, `./mvnw -q verify -pl <module> -am`. One report line per module. On a failure, read `<module>/target/surefire-reports/` for each failing test's name and assertion message.
+4. **Suite modules.** In `integration-test-suite` (cloud: `/home/user/integration-test-suite`; local: its worktree if it has one, after running `bash .claude/scripts/copy-env.sh integration-test-suite <ticket_id>` from the root folder, otherwise the main checkout), run the `export` lines from step 3 and `export RUN_ID=<run_id>`. Then, for each module in the plan, `./mvnw -q verify -pl <module> -am`. One report line per module. On a failure, read `<module>/target/surefire-reports/` for each failing test's name and assertion message.
 
 5. **Manual calls.** If the plan's Method is the UI, this step is `SKIPPED`. Otherwise:
    - Create each user the checks need with `local.sh token`, which prints its `id`, `email`, `password` and `token`. Keep them in shell variables.

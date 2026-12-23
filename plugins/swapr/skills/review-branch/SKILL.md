@@ -16,7 +16,7 @@ You review one repo's branch with three checks run as parallel subagents, then m
 
 - **Code review**: invoke the built-in `code-review` skill with args `low <branch>`, and return its findings as text in the **Finding format**.
 - **Conventions**: check the diff against every rule in the root `CLAUDE.md` and `.claude/docs/CONVENTIONS.md`, and in `swapr-web` also `.claude/docs/FRONTEND.md`. Cite the file and rule for each finding. Rules that Checkstyle or another tool enforces are out of scope.
-- **Requirements**: given the spec's absolute path, read the whole spec for context, then judge the diff only against this repo's scope: its subsection of **Implementation Decisions**, and the acceptance criteria and testing decisions that touch this repo. The rest of the spec belongs to other repos; work this repo was never asked to build is out of scope. For the e2e suite repo, the scope is the **E2E Tests** section: every scenario has a test that proves it, no behaviour is tested twice, and no test changes a service repo. Report requirements in scope that are missing, partial, or built wrong, and anything built that the scope never asked for, quoting the spec line for each. Also check the diff against `.claude/docs/ARCHITECTURE.md` and cite the rule it breaks.
+- **Requirements**: given the spec's absolute path, read the whole spec for context, then judge the diff only against this repo's scope: its subsection of **Implementation Decisions**, and the acceptance criteria and seams that touch this repo. The rest of the spec belongs to other repos; work this repo was never asked to build is out of scope. For the e2e suite repo, the scope is the **E2E Tests** section: every scenario has a test that proves it, no behaviour is tested twice, and no test changes a service repo. Report requirements in scope that are missing, partial, or built wrong, and anything built that the scope never asked for, quoting the spec line for each. Also check the diff against `.claude/docs/ARCHITECTURE.md` and cite the rule it breaks.
 
 ## Finding format
 
@@ -27,6 +27,8 @@ Each finding carries a section, a severity, and three lines:
 <why it is a problem>
 <how to fix it>
 ```
+
+Report findings only: no list of what passed, and none of what was considered and dropped. A check with no findings says so in one line.
 
 Sections, in this fixed set: **Security**, **Correctness**, **Architecture**, **Completeness**, **Conventions**.
 

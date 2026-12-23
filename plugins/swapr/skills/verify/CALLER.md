@@ -70,7 +70,7 @@ The same body serves `create` and `update`. `create` also takes `"name": "swapr 
     "ccr": {
       "environment_id": "env_01T9sNWEBB528XRYaScnBFD7",
       "session_context": {
-        "model": "claude-sonnet-5-5",
+        "model": "claude-sonnet-5-6",
         "sources": [
           {"git_repository": {"url": "https://github.com/swapr-org/<repo>"}}
         ],

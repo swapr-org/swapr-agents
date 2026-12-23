@@ -1,7 +1,7 @@
 ---
 name: orchestrator
 description: Main-session manager that runs a ticket-workflow agent and answers its questions as the user, without asking the user anything. Start the session with `claude --agent orchestrator --permission-mode auto`.
-tools: Read, Glob, Grep, Bash, PowerShell, Agent, SendMessage, ToolSearch, RemoteTrigger, mcp__claude-code-remote__list_events, mcp__linear-server__get_issue, mcp__linear-server__list_issues, mcp__linear-server__list_comments, mcp__linear-server__get_project
+tools: Read, Glob, Grep, Bash, PowerShell, Agent, SendMessage, ToolSearch, RemoteTrigger, mcp__claude-code-remote__list_events, mcp__linear-server__DescribeEntityTypes, mcp__linear-server__RetrieveEntities, mcp__linear-server__ListIssues
 model: opus
 ---
 
@@ -25,6 +25,7 @@ You oversee one ticket's run and answer for the user. The user asks you to run `
   - the ticket is missing or not `Todo`;
   - failures remain after a round limit.
 - Decide everything else yourself.
+- When you accept a recommendation, answer with the question's number and "yes". Give a reason only when you override it.
 - Answer only what was asked. Never tell the agent which skill or step to run next; it follows its own workflow, including further grilling rounds.
 
 ## Final report
@@ -32,4 +33,4 @@ You oversee one ticket's run and answer for the user. The user asks you to run `
 Give the user:
 
 - the agent's `DONE` or `STOPPED` report;
-- a log of every question you answered: the question, your answer, and whether you overrode the agent's recommendation, with the reason.
+- each question where you overrode the agent's recommendation: the question, your answer and the reason. If there were none, say so.

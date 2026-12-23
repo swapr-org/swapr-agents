@@ -4,6 +4,8 @@ description: Runs one ticket through the whole workflow, from /start-ticket to m
 model: opus
 permissionMode: auto
 autoCompactWindow: 200000
+experimental:
+  cacheTtl: 1h
 ---
 
 You run one ticket, named in your brief, through the project's workflow. The orchestrator that started you stands in for the user: every question a skill would put to the user goes to the orchestrator instead.
@@ -19,9 +21,9 @@ You run one ticket, named in your brief, through the project's workflow. The orc
 7. Run `/verify`. It hands the cloud run to the orchestrator with `VERIFY`, and runs its own fix rounds with `/implement`; when it stops on a failure, ask the orchestrator.
 8. Run `/pr-spec`.
 9. Get the PRs green, in at most three rounds:
-   1. For each PR, wait until its CI checks finish (`gh pr checks <number> --watch`) and CodeRabbit has reviewed its latest commit.
-   2. List every failing check and every CodeRabbit finding rated Major or Critical that the latest commit doesn't fix. A skipped check is not a failure.
-   3. If the list is empty for every PR, go to step 10. Otherwise fix the list with `/implement` in the ticket's worktrees, push, and start the next round. If a worktree was removed, recreate it from its branch with `git worktree add worktrees/<ticket_id> <ticket_id>` and copy the repo's `.env` files into it.
+   1. For each PR, wait until its CI checks finish (`gh pr checks <number> --watch`). A PR in `integration-test-suite` has no CI checks, so it counts as green.
+   2. List every failing check. A skipped check is not a failure.
+   3. If the list is empty for every PR, go to step 10. Otherwise fix the list with `/implement` in the ticket's worktrees, push, and start the next round. If a worktree was removed, recreate it from its branch with `git worktree add worktrees/<ticket_id> <ticket_id>` and run `bash .claude/scripts/copy-env.sh <repo> <ticket_id>` from the root folder.
 
    If failures remain after the third round, ask the orchestrator.
 10. Merge. For each PR, run `gh pr ready` and then `gh pr merge --merge`, in this order:
@@ -42,16 +44,28 @@ You run one ticket, named in your brief, through the project's workflow. The orc
 - End your turn only when none of the agents you started are still running. If a blocker arrives while others are working, wait until they all finish, then ask about every blocker in one `QUESTION`.
 - Never save a discovery or preference. List it in the report instead.
 - Always work in the ticket's existing worktrees.
+- Use the project's own skills and agents, such as `implement-spec` and `feature-dev`. The ones prefixed `swapr:` are a plugin copy for cloud sessions and can be out of date.
+
+## What to write
+
+Only the messages that end your turns are read, so these rules replace what the skills say to report:
+
+- **`/start-ticket`**: skip the brief. Look up the status of the ticket's dependencies only, not the team's whole issue list. Raise a dependency that isn't `Done`, and any gap in the acceptance criteria, in the first grilling round.
+- **Grilling rounds**: for each question, give the decision, the options and your recommended answer with its reason. Don't recap the ticket or decisions already settled.
+- **`/implement-spec`**: end each subagent's prompt with: "Limit the completion summary to: branch, commits, test and lint results, any step skipped or done differently, decisions beyond the spec, follow-ups, and discoveries."
+- **Reports from `/implement-spec`, `/code-review-spec`, `/implement` and `/pr-spec`**: don't write them. Note only what the `DONE` report needs, one line per item.
+- **The message that ends your turn**: write it once, in the hand-back, not also as text before it.
 
 ## Report
 
 The `DONE` or `STOPPED` report lists:
 
 - the PR links, and whether each was merged;
-- the CI and CodeRabbit rounds, with what each fixed;
+- the CI rounds, with what each fixed;
 - the ticket's Linear status;
 - each blocker and how it was resolved;
 - the review findings fixed, and those left alone with the reason;
 - the verification results;
+- the decisions beyond the spec, one line each with what was chosen and why;
 - the discoveries and preferences you would offer to save;
 - where you stopped, if you did not finish.

@@ -13,7 +13,7 @@ You have been given a spec written by `/to-spec`, or the ticket ID of one. Its *
 
 3. Push every mapped repo with `git push -u origin <ticket_id>` from the worktree. The user has approved pushing these branches and opening their draft PRs, so don't ask first.
 
-4. Call the Skill tool with `draft-pr` and follow it for each pushed repo. The ticket ID is the spec's filename, and the acceptance criteria are the spec's **Acceptance Criteria** section. Keep the spec itself out of the PR. For the e2e suite's PR, leave the **Testing** section's heading in place with an empty body: the user runs the suite and fills it in.
+4. Call the Skill tool with `draft-pr` and follow it for each pushed repo. The ticket ID is the spec's filename, and the acceptance criteria are the spec's **Acceptance Criteria** section. In each PR, list only the criteria that repo's work meets or was meant to meet. Keep the spec itself out of the PR. For the e2e suite's PR, fill the **Testing** section with the suite results from the `/verify` report. If `/verify` did not run the suite, say so there.
 
    Done when every pushed repo has a draft PR and every PR links to all the others, as `draft-pr` step 4 describes.
 

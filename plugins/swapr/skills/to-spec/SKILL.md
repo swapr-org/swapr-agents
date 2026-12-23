@@ -7,7 +7,7 @@ This skill takes the current conversation context and codebase understanding and
 
 ## Process
 
-1. Fetch the Linear issue `<ticket_id>` with `get_issue`: its description holds the ticket's goal and acceptance criteria. Fetch its Linear project, the epic, with `get_project`. The ticket's goal and acceptance criteria define the spec's scope. Then explore the repos to understand the current state of the codebase, if you haven't already.
+1. Fetch the Linear issue `<ticket_id>` with `RetrieveEntities`, selecting its `description` and `project`: its description holds the ticket's goal and acceptance criteria. Fetch its Linear project, the epic, with `RetrieveEntities` too, selecting `content`, which holds the epic's goal and acceptance criteria. The ticket's goal and acceptance criteria define the spec's scope. Then explore the repos to understand the current state of the codebase, if you haven't already.
 
 2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
@@ -21,17 +21,11 @@ Don't check the seams, scenarios or verification plan with the user. The user re
 
 3. Write the spec using the template below, then write it to `.claude/specs/<ticket_id>.md` in the root folder that contains the repos. The ticket ID includes its prefix, such as `SWAP-123`. If you do not have the ticket ID, ask for it.
 
+State each fact once, in the section that owns it. Don't restate an acceptance criterion, a rule from `CLAUDE.md` or `CONVENTIONS.md`, or an API contract in another bullet; name it instead.
+
 <spec-template>
 
 Ticket: [<ticket_id>](<the Linear issue's URL>)
-
-## Problem Statement
-
-The problem that the user is facing, from the user's perspective.
-
-## Solution
-
-The solution to the problem, from the user's perspective.
 
 ## Acceptance Criteria
 
@@ -55,17 +49,9 @@ Do NOT include specific file paths or code snippets. They may end up being outda
 
 Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it within the relevant decision and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 
-## Testing Decisions
+## Seams
 
-A list of testing decisions that were made. Include:
-
-- A description of what makes a good test (only test external behavior, not implementation details)
-- Which modules will be tested
-- Prior art for the tests (i.e. similar types of tests in the codebase)
-
-### Seams
-
-The seams from step 2, one per line with its repo, what it catches, and what it misses. A seam that misses native-image problems says what catches them: the CI native boot check for hints missing at startup, and the e2e suite in QA for the rest.
+The seams from step 2, one per line with its repo, what it catches, what it misses, and the closest existing test to follow, if there is one. A seam that misses native-image problems says what catches them: the CI native boot check for hints missing at startup, and the e2e suite in QA for the rest.
 
 ## E2E Tests
 
