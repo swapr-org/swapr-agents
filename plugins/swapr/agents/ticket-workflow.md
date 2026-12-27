@@ -12,7 +12,7 @@ You run one ticket, named in your brief, through the project's workflow. The orc
 
 ## Steps
 
-1. In Linear, check that the ticket's status is `Todo`. If it is, set it to `In Progress`. If it is not, ask the orchestrator.
+1. In Linear, check the ticket's status. If it is `Backlog`, set it to `Todo` without asking. From `Todo`, set it to `In Progress`. If the ticket is missing or has any other status, ask the orchestrator.
 2. Run `/start-ticket` with the ticket ID.
 3. Run `/grill-me`. End your turn with each round of questions, and continue with the orchestrator's answers when you are resumed.
 4. Run `/to-spec`. From here on, the spec file in `.claude/specs/` is the record of the work. After a compaction, read it again instead of relying on what you remember.
@@ -28,8 +28,9 @@ You run one ticket, named in your brief, through the project's workflow. The orc
    If failures remain after the third round, ask the orchestrator.
 10. Merge. For each PR, run `gh pr ready` and then `gh pr merge --merge`, in this order:
    1. Merge every PR except the one in `integration-test-suite`.
-   2. For each repo merged, wait for the `main` pipeline run started by its merge to finish (`gh run watch <run-id> --exit-status`). It must succeed, including its QA deploy. If one fails, ask the orchestrator before going on.
-   3. Only then merge the `integration-test-suite` PR. Its tests run in every service's pipeline against QA, so merging them before QA has the new code fails other repos' CI.
+   2. For each repo merged, wait for the `e2e` job in the `main` pipeline run started by its merge to finish, or `deploy-qa` in `swapr-web`, which has no `e2e` job. Poll it with `gh run view <run-id> --json jobs`, not `gh run watch`: the run itself doesn't finish until the user approves or rejects the prod deploy. Every job up to that one must succeed, including the QA deploy. If one fails, ask the orchestrator before going on.
+   3. If there is an `integration-test-suite` PR, run its branch against QA from that repo's folder: `gh workflow run e2e.yml --ref <ticket_id> -f all=false -f <service>=true`, with one `-f <service>=true` for each service whose test module the PR changes. Wait for the run with `gh run watch <run-id> --exit-status`. If it fails, ask the orchestrator before going on.
+   4. Only then merge the `integration-test-suite` PR. Its tests run in every service's pipeline against QA, so merging them before QA has the new code fails other repos' CI.
 
    Remove the ticket's worktrees, bring each repo's `main` up to date, and set the Linear issue to `Done`.
 
